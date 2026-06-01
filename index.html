@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Teratogenesis Mastery Assessment</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-light: #f0fdfa;
+      --secondary: #2563eb;
+      --secondary-light: #eff6ff;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --success: #059669;
+      --success-light: #ecfdf5;
+      --error: #dc2626;
+      --error-light: #fef2f2;
+      --warning: #d97706;
+      --warning-light: #fffbeb;
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: #1e293b;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1.125rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 1rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+      border: 1px solid var(--border);
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      transition: var(--transition);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Difficulty Selection Menu */
+    .menu-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      color: #1e293b;
+    }
+
+    .difficulty-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 640px) {
+      .difficulty-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-difficulty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem;
+      border: 2px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--card-bg);
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .btn-difficulty:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-difficulty.easy {
+      border-color: #a7f3d0;
+    }
+    .btn-difficulty.easy:hover {
+      background-color: #f0fdf4;
+      border-color: #059669;
+    }
+    .btn-difficulty.moderate {
+      border-color: #fde047;
+    }
+    .btn-difficulty.moderate:hover {
+      background-color: #fefce8;
+      border-color: #ca8a04;
+    }
+    .btn-difficulty.hard {
+      border-color: #fca5a5;
+    }
+    .btn-difficulty.hard:hover {
+      background-color: #ffff0008;
+      background-color: #fef2f2;
+      border-color: #dc2626;
+    }
+
+    .diff-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .easy .diff-title { color: #047857; }
+    .moderate .diff-title { color: #a16207; }
+    .hard .diff-title { color: #b91c1c; }
+
+    .diff-desc {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* Quiz Area styles */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .subtopic-tag {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    .question-progress {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 6px;
+      background-color: var(--border);
+      border-radius: 9999px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background-color: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .question-box {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 1.75rem;
+    }
+
+    .blank-underline {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      font-weight: 700;
+    }
+
+    /* Option Cards */
+    .options-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      cursor: pointer;
+      background-color: var(--card-bg);
+      transition: var(--transition);
+    }
+
+    .option-card:hover {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+    }
+
+    .option-card.selected {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .option-radio {
+      margin-right: 1rem;
+      accent-color: var(--primary);
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+
+    .option-text {
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    /* Actions buttons */
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+      font-size: 1rem;
+    }
+
+    .btn-secondary {
+      background-color: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e2e8f0;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      background-color: #cbd5e1;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* Hint Box */
+    .hint-box {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 0.75rem;
+      background-color: var(--warning-light);
+      border: 1px solid #fef08a;
+      display: none;
+    }
+
+    .hint-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      color: #b45309;
+      margin-bottom: 0.5rem;
+    }
+
+    .hint-body {
+      font-size: 0.95rem;
+      color: #78350f;
+    }
+
+    /* Performance Breakdown Dashboard */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .score-summary-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      border-radius: 0.75rem;
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .overall-score-pct {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .overall-score-raw {
+      font-size: 1.125rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .diagnostic-breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .diagnostic-bar-item {
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+    }
+
+    .diagnostic-bar-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .diagnostic-subtopic-name {
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .diagnostic-subtopic-score {
+      font-weight: 700;
+    }
+
+    .diagnostic-track {
+      height: 8px;
+      width: 100%;
+      background-color: #e2e8f0;
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+
+    .diagnostic-fill {
+      height: 100%;
+      border-radius: 9999px;
+    }
+
+    .diagnostic-fill.green { background-color: var(--success); }
+    .diagnostic-fill.orange { background-color: var(--warning); }
+    .diagnostic-fill.red { background-color: var(--error); }
+
+    .diagnostic-note {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .note-green { color: var(--success); }
+    .note-orange { color: var(--warning); }
+    .note-red { color: var(--error); }
+
+    /* Review section details */
+    .review-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 2.5rem 0 1.5rem 0;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .review-item {
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      margin-bottom: 1.5rem;
+      background-color: var(--card-bg);
+    }
+
+    .review-item.correct {
+      border-left: 6px solid var(--success);
+    }
+
+    .review-item.incorrect {
+      border-left: 6px solid var(--error);
+    }
+
+    .review-question {
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .review-status-alert {
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .review-status-alert.correct {
+      background-color: var(--success-light);
+      color: var(--success);
+      border: 1px solid #a7f3d0;
+    }
+
+    .review-status-alert.incorrect {
+      background-color: var(--error-light);
+      color: var(--error);
+      border: 1px solid #fca5a5;
+    }
+
+    .review-subtopic-meta {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .review-choices-explanations {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .explanation-header {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #475569;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .explanation-item {
+      margin-bottom: 0.75rem;
+      font-size: 0.925rem;
+    }
+
+    .explanation-badge {
+      display: inline-block;
+      width: 1.75rem;
+      text-align: center;
+      font-weight: 700;
+      border-radius: 0.25rem;
+      margin-right: 0.5rem;
+    }
+
+    .explanation-badge.correct {
+      background-color: var(--success-light);
+      color: var(--success);
+      border: 1px solid #a7f3d0;
+    }
+
+    .explanation-badge.incorrect {
+      background-color: var(--error-light);
+      color: var(--error);
+      border: 1px solid #fca5a5;
+    }
+
+    .explanation-text-desc {
+      display: inline;
+      color: var(--text-muted);
+    }
+
+    .recommendation-card {
+      margin-top: 1rem;
+      background-color: #f0fdfa;
+      border: 1px solid #5eead4;
+      padding: 1.25rem;
+      border-radius: 0.75rem;
+      font-size: 0.95rem;
+      color: #115e59;
+    }
+
+    .btn-block {
+      display: block;
+      width: 100%;
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Teratogenesis & Developmental Toxicology</h1>
+      <p>Interactive lecture assessment utility. Select a difficulty below to evaluate your understanding across 5 core subtopics.</p>
+    </header>
+
+    <!-- State 1: Difficulty Selector Menu -->
+    <div id="screen-menu" class="card">
+      <h2 class="menu-title">Choose Assessment Difficulty</h2>
+      <div class="difficulty-grid">
+        <button class="btn-difficulty easy" onclick="startQuiz('easy')">
+          <span class="diff-title">Easy</span>
+          <span class="diff-desc">Standard recall of key definitions, historical milestones, and classic concepts.</span>
+        </button>
+        <button class="btn-difficulty moderate" onclick="startQuiz('moderate')">
+          <span class="diff-title">Moderate</span>
+          <span class="diff-desc">Conceptual integration of physiological stages, classifications, and barriers.</span>
+        </button>
+        <button class="btn-difficulty hard" onclick="startQuiz('hard')">
+          <span class="diff-title">Hard</span>
+          <span class="diff-desc">In-depth molecular pathways, pharmacological interactions, and mechanism sorting.</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- State 2: Active Assessment Panel -->
+    <div id="screen-quiz" class="card hidden">
+      <div class="quiz-header">
+        <div>
+          <span id="quiz-subtopic-tag" class="subtopic-tag">Subtopic Tag</span>
+          <div class="question-progress">Question <span id="current-question-num">1</span> of 15</div>
+        </div>
+        <div id="quiz-difficulty-tag" style="font-weight: 700; text-transform: uppercase; font-size: 0.85rem;">Difficulty</div>
+      </div>
+
+      <div class="progress-bar-container">
+        <div id="quiz-progress-bar" class="progress-bar"></div>
+      </div>
+
+      <div class="question-container">
+        <div id="quiz-question-text" class="question-box">
+          Question loading...
+        </div>
+
+        <div id="quiz-options-list" class="options-list">
+          <!-- Dynamic options here -->
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-secondary" id="btn-hint" onclick="toggleHint()">Show Hint</button>
+        <button class="btn btn-primary" id="btn-submit" onclick="submitAnswer()" disabled>Next Question</button>
+      </div>
+
+      <div id="quiz-hint-box" class="hint-box">
+        <div class="hint-header">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          Clinical Hint
+        </div>
+        <div id="quiz-hint-text" class="hint-body">
+          Hint text details...
+        </div>
+      </div>
+    </div>
+
+    <!-- State 3: Assessment Dashboard / Diagnostic Report -->
+    <div id="screen-results" class="hidden">
+      <div class="card">
+        <h2 class="menu-title" style="margin-bottom: 2rem;">Assessment Dashboard & Diagnostics</h2>
+        
+        <div class="results-grid">
+          <!-- Left Raw Score / Ring -->
+          <div class="score-summary-card">
+            <span class="overall-score-pct" id="results-pct">0%</span>
+            <span class="overall-score-raw" id="results-raw">0 / 15 Correct</span>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;" id="results-feedback-msg">
+              Excellent diagnostic performance. Your understanding of teratogenesis mechanisms is highly structured.
+            </p>
+          </div>
+
+          <!-- Right Subtopic Diagnostic List -->
+          <div class="diagnostic-breakdown-list" id="results-subtopics-list">
+            <!-- Dynamic Subtopic performance cards -->
+          </div>
+        </div>
+
+        <div id="results-recommendations-box"></div>
+
+        <button class="btn btn-primary btn-block" onclick="resetToMenu()">Retake Quiz / Select Different Difficulty</button>
+      </div>
+
+      <h3 class="review-title">Detailed Question Review</h3>
+      <div id="results-review-list">
+        <!-- Dynamic Review Items showing explanations for every choice -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Master database comprising exactly 45 fill-the-blank questions
+    // Categorized strictly into 5 subtopics. 3 Easy, 3 Moderate, 3 Hard each.
+    const questionsData = [
+      // SUBTOPIC 1: Historical Background and Key Definitions (ID: 1)
+      {
+        id: 1,
+        subtopicId: 1,
+        subtopicName: "Historical Background & Key Definitions",
+        difficulty: "easy",
+        questionText: "The 1950s thalidomide tragedy in Germany led to a severe wave of congenital limb malformations known as _______.",
+        options: [
+          { key: "A", text: "phocomelia" },
+          { key: "B", text: "microcephaly" },
+          { key: "C", text: "cerebral palsy" },
+          { key: "D", text: "clear-cell vaginal adenocarcinoma" }
+        ],
+        correctKey: "A",
+        hint: "This clinical term refers to the shortening or complete absence of the upper and/or lower limbs, giving them a seal-like appearance.",
+        correctExplanation: "Thalidomide, originally used as a sedative-hypnotic to treat morning sickness, directly disrupts embryonic limb bud development, resulting in phocomelia.",
+        explanations: {
+          A: "Thalidomide, originally used to treat morning sickness, directly disrupts limb bud development, resulting in phocomelia.",
+          B: "Microcephaly is characterized by an abnormally small head and is classically associated with Fetal Alcohol Syndrome or maternal infections, not the classic limb deformities of thalidomide.",
+          C: "Cerebral palsy is a functional motor disorder of the central nervous system, often associated with organic mercury exposure or intrapartum hypoxia, rather than primary skeletal limb absences.",
+          D: "Clear-cell vaginal adenocarcinoma is a transplacental carcinogenic consequence linked with in utero exposure to diethylstilbestrol (DES) during puberty or adulthood, not thalidomide in the neonatal period."
+        }
+      },
+      {
+        id: 2,
+        subtopicId: 1,
+        subtopicName: "Historical Background & Key Definitions",
+        difficulty: "easy",
+        questionText: "Observation of the German measles epidemic in the 1940s established that maternal _______ could cross the gestational barrier to cause congenital blindness and deafness in neonates.",
+        options: [
+          { key: "A", text: "Rubella infections" },
+          { key: "B", text: "diabetic hyperglycemia" },
+          { key: "C", text: "mercury contamination" },
+          { key: "D", text: "ionizing radiation" }
+        ],
+        correctKey: "A",
+        hint: "This pathogen is also historically known as German measles and was one of the earliest biological agents proven to breach the gestational barrier.",
+        correctExplanation: "Rubella virus infection in pregnant women directly compromises fetal development, confirming that maternal infections can cross the placenta.",
+        explanations: {
+          A: "Rubella virus infection in pregnant women directly compromises fetal development, confirming that maternal infections can cross the placenta.",
+          B: "Diabetic hyperglycemia is a metabolic maternal illness rather than an infectious pathogen, and while teratogenic, it is not associated with the historic German measles epidemic.",
+          C: "Mercury contamination is an environmental pollutant exposure, famously linked to cerebral palsy and ataxia, but is not an infectious biological agent.",
+          D: "Ionizing radiation is a physical teratogen capable of causing microcephaly or chromosomal mutations, but it does not represent an infectious maternal pathogen."
+        }
+      },
+      {
+        id: 3,
+        subtopicId: 1,
+        subtopicName: "Historical Background & Key Definitions",
+        difficulty: "easy",
+        questionText: "_______ is defined as the initiation and development of structural, chemical, functional, or behavioral abnormalities in the fetus during gestation.",
+        options: [
+          { key: "A", text: "Teratogenesis" },
+          { key: "B", text: "Organogenesis" },
+          { key: "C", text: "Transplacental carcinogenesis" },
+          { key: "D", text: "Mutagenesis" }
+        ],
+        correctKey: "A",
+        hint: "This term derives from the Greek words for 'monster' and 'origin' or 'creation,' representing the entire process of establishing developmental defects before birth.",
+        correctExplanation: "Teratogenesis encompasses all structural, functional, or behavioral deviations established in utero, regardless of when they manifest.",
+        explanations: {
+          A: "Teratogenesis encompasses all structural, functional, or behavioral deviations established in utero, regardless of when they manifest.",
+          B: "Organogenesis is the normal physiological process of organ formation during early embryonic life, rather than the pathological initiation of abnormalities.",
+          C: "Transplacental carcinogenesis specifically refers to the initiation of cancer in the offspring due to prenatal exposure, which is only a narrow subtype of teratogenesis.",
+          D: "Mutagenesis is restricted to the alteration of DNA sequences, which is just one of several upstream molecular mechanisms that can lead to teratogenesis."
+        }
+      },
+      {
+        id: 4,
+        subtopicId: 1,
+        subtopicName: "Historical Background & Key Definitions",
+        difficulty: "moderate",
+        questionText: "While thalidomide causes severe limb malformations in humans, it fails to induce these defects in standard laboratory rodents because rodents lack the specific enzymes required for the _______ of the parent drug.",
+        options: [
+          { key: "A", text: "bioactivation" },
+          { key: "B", text: "renal clearance" },
+          { key: "C", text: "biliary excretion" },
+          { key: "D", text: "active transport" }
+        ],
+        correctKey: "A",
+        hint: "The parent thalidomide molecule is not directly teratogenic; it requires metabolic conversion by the host to its active, toxic intermediate form.",
+        correctExplanation: "Standard rodents are deficient in the specific metabolic enzymes necessary to convert/bioactivate thalidomide into its active teratogenic metabolite, explaining species-specificity.",
+        explanations: {
+          A: "Standard rodents are deficient in the specific metabolic enzymes necessary to convert/bioactivate thalidomide into its active teratogenic metabolite, explaining species-specificity.",
+          B: "Renal clearance relates to the elimination of the drug through the kidneys, which determines duration of action but does not explain why the parent compound fails to produce the active toxic metabolite in rodents.",
+          C: "Biliary excretion refers to the fecal elimination pathway of substances, which does not alter the intrinsic metabolic transformation needed for teratogenic activity.",
+          D: "Active transport involves cellular carrier proteins, whereas thalidomide crosses biological membranes primarily via simple diffusion."
+        }
+      },
+      {
+        id: 5,
+        subtopicId: 1,
+        subtopicName: "Historical Background & Key Definitions",
+        difficulty: "moderate",
+        questionText: "Any chemical, physical, or biological agent capable of inducing developmental abnormalities or congenital defects in the fetus when exposed during pregnancy is defined as a _______.",
+        options: [
+          { key: "A", text: "teratogen" },
+          { key: "B", text: "mutagen" },
+          { key: "C", text: "carcinogen" },
+          { key: "D", text: "proteratogen" }
+        ],
+        correctKey: "A",
+        hint: "This term is specific to the causative agent itself, rather than the biological process of malformation development.",
+        correctExplanation: "A teratogen is the physical, chemical, or biological agent that initiates the cascade leading to congenital abnormalities.",
+        explanations: {
+          A: "A teratogen is the physical, chemical, or biological agent that initiates the cascade leading to congenital abnormalities.",
+          B: "A mutagen is an agent that alters DNA sequences; while many mutagens are teratogenic, not all teratogens alter DNA directly (some act via osmotic or enzyme-inhibiting pathways).",
+          C: "A carcinogen is an agent that promotes cancer development, which may or may not interfere with prenatal morphogenesis.",
+          D: "A proteratogen is a subcategory of teratogen that specifically requires metabolic bioactivation to become harmful, making it too narrow a definition for the general term."
+        }
+      },
+      {
+        id: 6,
+        subtopicId: 1,
+        subtopicName: "Historical Background & Key Definitions",
+        difficulty: "moderate",
+        questionText: "The introduction of strict teratogenicity testing protocols for all new pharmaceutical compounds was primarily prompted by the historic _______.",
+        options: [
+          { key: "A", text: "Thalidomide Tragedy" },
+          { key: "B", text: "Rubella Epidemic" },
+          { key: "C", text: "Minamata Mercury Disaster" },
+          { key: "D", text: "DES Transplacental Study" }
+        ],
+        correctKey: "A",
+        hint: "This public health crisis occurred in the 1950s in Germany, where a widely prescribed sedative-hypnotic for morning sickness caused catastrophic birth defects.",
+        correctExplanation: "The widespread, unanticipated birth defects caused by thalidomide exposed severe flaws in drug testing, forcing regulatory bodies to mandate strict prenatal safety profiling.",
+        explanations: {
+          A: "The widespread, unanticipated birth defects caused by thalidomide exposed severe flaws in drug testing, forcing regulatory bodies to mandate strict prenatal safety profiling.",
+          B: "The Rubella Epidemic of the 1940s established the role of infectious pathogens crossing the placenta, but did not directly lead to the regulatory framework for pharmaceutical testing.",
+          C: "The Minamata Mercury Disaster highlighted the danger of environmental pollutants in food supplies but was not the catalyst for pharmaceutical drug screening.",
+          D: "DES studies demonstrated transplacental carcinogenesis later in life but occurred after the regulatory transformation sparked by thalidomide."
+        }
+      },
+      {
+        id: 7,
+        subtopicId: 1,
+        subtopicName: "Historical Background & Key Definitions",
+        difficulty: "hard",
+        questionText: "In the study of teratogenesis, somatic mutations differ fundamentally from germline mutations because somatic mutations are _______.",
+        options: [
+          { key: "A", text: "non-heritable" },
+          { key: "B", text: "highly heritable" },
+          { key: "C", text: "restricted to gametes" },
+          { key: "D", text: "repair-resistant" }
+        ],
+        correctKey: "A",
+        hint: "Somatic mutations occur in the body cells of the developing embryo rather than the eggs or sperm, meaning they cannot be passed down to future generations.",
+        correctExplanation: "Somatic mutations affect only the descendant cells within that individual's body tissues and are non-heritable, unlike germline mutations that alter the genetic material of gametes.",
+        explanations: {
+          A: "Somatic mutations affect only the descendant cells within that individual's body tissues and are non-heritable, unlike germline mutations that alter the genetic material of gametes.",
+          B: "Highly heritable is incorrect because heritable mutations must occur in germline cells (gametes) to be passed to future offspring.",
+          C: "Restricted to gametes describes germline mutations, whereas somatic mutations occur in non-reproductive tissues.",
+          D: "Repair-resistant is incorrect because somatic cells contain the same basic DNA repair machinery as other cells, and somatic mutations are not inherently more resistant to correction than germline ones."
+        }
+      },
+      {
+        id: 8,
+        subtopicId: 1,
+        subtopicName: "Historical Background & Key Definitions",
+        difficulty: "hard",
+        questionText: "Although the parent drug of thalidomide is non-teratogenic, human and monkey fetuses are highly vulnerable because their maternal-fetal systems express specific _______ that bioactivate the drug.",
+        options: [
+          { key: "A", text: "metabolic enzymes" },
+          { key: "B", text: "active transporters" },
+          { key: "C", text: "ribosomal proteins" },
+          { key: "D", text: "DNA repair polymerases" }
+        ],
+        correctKey: "A",
+        hint: "This biochemical mechanism highlights the metabolic differences between species, specifically explaining why mice and rats do not develop phocomelia.",
+        correctExplanation: "The maternal-fetal units of humans and monkeys contain specific metabolic enzymes (such as certain cytochrome P450 isoforms) that bioactivate thalidomide into its toxic teratogenic form.",
+        explanations: {
+          A: "The maternal-fetal units of humans and monkeys contain specific metabolic enzymes (such as certain cytochrome P450 isoforms) that bioactivate thalidomide into its toxic teratogenic form.",
+          B: "Active transporters are membrane proteins that move substrates across a gradient, but they do not chemically convert the parent thalidomide compound.",
+          C: "Ribosomal proteins participate in the translation of mRNA into protein but do not catalyze the metabolic bioactivation of exogenous small molecules.",
+          D: "DNA repair polymerases function to fix damaged DNA strands rather than metabolizing or bioactivating proteratogenic drugs."
+        }
+      },
+      {
+        id: 9,
+        subtopicId: 1,
+        subtopicName: "Historical Background & Key Definitions",
+        difficulty: "hard",
+        questionText: "The historical discovery of Rubella-induced defects was revolutionary because it disproved the prevailing medical belief that the fetus was completely _______ within the maternal womb.",
+        options: [
+          { key: "A", text: "isolated from maternal pathogens" },
+          { key: "B", text: "dependent on maternal hormones" },
+          { key: "C", text: "immune to genetic mutations" },
+          { key: "D", text: "incapable of cellular differentiation" }
+        ],
+        correctKey: "A",
+        hint: "Prior to the 1940s, the gestational barrier was widely assumed to act as an impenetrable shield protecting the embryo from all external environmental and biological threats.",
+        correctExplanation: "The Rubella epidemic demonstrated that biological agents could cross the placental barrier, shattering the dogma that the fetus was entirely isolated and protected from maternal infections.",
+        explanations: {
+          A: "The Rubella epidemic demonstrated that biological agents could cross the placental barrier, shattering the dogma that the fetus was entirely isolated and protected from maternal infections.",
+          B: "Dependent on maternal hormones was already a well-accepted endocrine concept and was not challenged or disproved by the Rubella findings.",
+          C: "Immune to genetic mutations is incorrect because genetic mutations had already been recognized in biology, and Rubella represents an infectious, not a genetic, etiology.",
+          D: "Incapable of cellular differentiation is incorrect because basic embryology had long established that the fetus undergoes massive cellular differentiation during gestation."
+        }
+      },
+
+      // SUBTOPIC 2: Classifications of Teratogenic Agents (ID: 2)
+      {
+        id: 10,
+        subtopicId: 2,
+        subtopicName: "Classifications of Teratogenic Agents",
+        difficulty: "easy",
+        questionText: "Maternal chronic illnesses such as _______ represent a primary class of teratogenic risk where pre-existing maternal metabolic conditions compromise fetal development.",
+        options: [
+          { key: "A", text: "diabetes mellitus" },
+          { key: "B", text: "rubella infection" },
+          { key: "C", text: "organic mercury exposure" },
+          { key: "D", text: "ionizing radiation" }
+        ],
+        correctKey: "A",
+        hint: "This metabolic disease is characterized by chronic hyperglycemia and is a classic example of a maternal illness, distinct from infections or environmental exposures.",
+        correctExplanation: "Pre-existing diabetes mellitus in the mother exposes the developing embryo to highly fluctuating glucose levels, which is a major teratogenic risk factor.",
+        explanations: {
+          A: "Pre-existing diabetes mellitus in the mother exposes the developing embryo to highly fluctuating glucose levels, which is a major teratogenic risk factor.",
+          B: "Rubella infection is classified under maternal infections, not pre-existing chronic maternal metabolic illnesses.",
+          C: "Organic mercury exposure belongs to the environmental pollutants category, resulting from exogenous ingestion of contaminated seafood or industrial runoff.",
+          D: "Ionizing radiation is classified as a physical agent, representing energy-based environmental or medical exposures rather than an internal chronic disease."
+        }
+      },
+      {
+        id: 11,
+        subtopicId: 2,
+        subtopicName: "Classifications of Teratogenic Agents",
+        difficulty: "easy",
+        questionText: "Environmental pollutants, such as _______ found in contaminated seafood, represent toxic substances that can easily cross the placenta and cause severe damage to the fetal central nervous system.",
+        options: [
+          { key: "A", text: "organic mercury" },
+          { key: "B", text: "insulin" },
+          { key: "C", text: "penicillin" },
+          { key: "D", text: "thalidomide" }
+        ],
+        correctKey: "A",
+        hint: "This heavy metal pollutant accumulates in the aquatic food chain and is notorious for causing cerebral palsy, ataxia, and seizures in exposed offspring.",
+        correctExplanation: "Organic mercury (like methylmercury) is an environmental pollutant that readily crosses the placental lipid membrane to deposit in and destroy fetal nervous tissue.",
+        explanations: {
+          A: "Organic mercury (like methylmercury) is an environmental pollutant that readily crosses the placental lipid membrane to deposit in and destroy fetal nervous tissue.",
+          B: "Insulin is a therapeutic pancreatic hormone with a very high molecular weight that does not cross the placenta, making it safe for diabetes management.",
+          C: "Penicillin is a class B pharmaceutical antibiotic that is safe for gestational use and does not act as an environmental neurotoxin.",
+          D: "Thalidomide is a manufactured pharmaceutical drug historically used for morning sickness, not an environmental pollutant accumulating in food or water."
+        }
+      },
+      {
+        id: 12,
+        subtopicId: 2,
+        subtopicName: "Classifications of Teratogenic Agents",
+        difficulty: "easy",
+        questionText: "Hyperthermia, caused by high maternal fever or prolonged hot tub exposure, is classified under which primary category of teratogens?",
+        options: [
+          { key: "A", text: "Physical Agents" },
+          { key: "B", text: "Maternal Illnesses" },
+          { key: "C", text: "Occupational Contaminants" },
+          { key: "D", text: "Environmental Pollutants" }
+        ],
+        correctKey: "A",
+        hint: "This category deals with environmental or medical energy, temperature, or wave-based exposures, including radiation and ultrasound.",
+        correctExplanation: "Hyperthermia represents an elevated thermal energy state, placing it squarely within the physical agents category.",
+        explanations: {
+          A: "Hyperthermia represents an elevated thermal energy state, placing it squarely within the physical agents category.",
+          B: "Maternal Illnesses refers to systemic chronic diseases like diabetes or epilepsy, rather than the physical temperature exposure itself.",
+          C: "Occupational Contaminants are chemical or physical exposures specifically tied to the workplace environment, such as industrial solvents.",
+          D: "Environmental Pollutants are toxic chemical substances like dioxins or heavy metals that contaminate food, water, or air."
+        }
+      },
+      {
+        id: 13,
+        subtopicId: 2,
+        subtopicName: "Classifications of Teratogenic Agents",
+        difficulty: "moderate",
+        questionText: "Occupational contaminants can affect the reproductive safety of both women of childbearing age and _______, demonstrating that occupational hazards are not limited to female workers.",
+        options: [
+          { key: "A", text: "male partners" },
+          { key: "B", text: "postmenopausal women" },
+          { key: "C", text: "elderly populations" },
+          { key: "D", text: "neonates post-delivery" }
+        ],
+        correctKey: "A",
+        hint: "Workplace exposures like solvents or radiation can induce germline mutations or alter sperm parameters, highlighting the importance of reproductive toxicology in both sexes.",
+        correctExplanation: "Occupational hazards can alter spermatogenesis or cause genetic damage in male partners, potentially leading to adverse gestational outcomes.",
+        explanations: {
+          A: "Occupational hazards can alter spermatogenesis or cause genetic damage in male partners, potentially leading to adverse gestational outcomes.",
+          B: "Postmenopausal women are no longer of reproductive age, so occupational impacts on their active gestational capacity are clinically irrelevant.",
+          C: "Elderly populations are not involved in active pregnancy or conception, rendering reproductive toxicological concerns inapplicable.",
+          D: "Neonates post-delivery are already born; occupational contaminants in the workplace affect the parents during the pre-conception or gestational phases."
+        }
+      },
+      {
+        id: 14,
+        subtopicId: 2,
+        subtopicName: "Classifications of Teratogenic Agents",
+        difficulty: "moderate",
+        questionText: "Industrial solvents like benzene, which are encountered in manufacturing and chemical plants, are classified specifically as _______ because they represent workplace-specific exposures.",
+        options: [
+          { key: "A", text: "occupational contaminants" },
+          { key: "B", text: "environmental pollutants" },
+          { key: "C", text: "physical agents" },
+          { key: "D", text: "pharmaceutical drugs" }
+        ],
+        correctKey: "A",
+        hint: "This classification focuses on chemical or physical risks that are tied directly to an individual's job duties and work site.",
+        correctExplanation: "Benzene and other industrial solvents encountered in factories are classic examples of occupational contaminants affecting workers of reproductive age.",
+        explanations: {
+          A: "Benzene and other industrial solvents encountered in factories are classic examples of occupational contaminants affecting workers of reproductive age.",
+          B: "Environmental pollutants refer to widespread contaminants in the general environment (air, public water, regional food supplies) like mercury or dioxins, rather than specific workplace settings.",
+          C: "Physical agents are energy-based exposures (like heat, radiation, or sound) rather than chemical solvents.",
+          D: "Pharmaceutical drugs are clinical medications manufactured for therapeutic consumption, not industrial chemical reagents."
+        }
+      },
+      {
+        id: 15,
+        subtopicId: 2,
+        subtopicName: "Classifications of Teratogenic Agents",
+        difficulty: "moderate",
+        questionText: "Maternal infections such as toxoplasmosis and cytomegalovirus (CMV) are biological teratogens that differ from maternal chronic illnesses because they are caused by _______.",
+        options: [
+          { key: "A", text: "exogenous pathogenic organisms" },
+          { key: "B", text: "pre-existing genetic mutations" },
+          { key: "C", text: "endogenous metabolic imbalances" },
+          { key: "D", text: "physical energy transfers" }
+        ],
+        correctKey: "A",
+        hint: "Toxoplasmosis is caused by a parasite, and CMV is a virus; both represent external infectious agents invading the host during pregnancy.",
+        correctExplanation: "Maternal infections represent biological insults from exogenous pathogens (viruses, bacteria, parasites) that cross the placenta, distinct from endogenous chronic maternal diseases.",
+        explanations: {
+          A: "Maternal infections represent biological insults from exogenous pathogens (viruses, bacteria, parasites) that cross the placenta, distinct from endogenous chronic maternal diseases.",
+          B: "Pre-existing genetic mutations are hereditary factors in the maternal or fetal genome, not infectious pathogens.",
+          C: "Endogenous metabolic imbalances describe conditions like PKU or diabetes mellitus, which are metabolic disorders, not infectious processes.",
+          D: "Physical energy transfers describe physical agents like ionizing radiation or heat."
+        }
+      },
+      {
+        id: 16,
+        subtopicId: 2,
+        subtopicName: "Classifications of Teratogenic Agents",
+        difficulty: "hard",
+        questionText: "The agricultural and chemical warfare byproduct known as _______ is categorized as an environmental pollutant that causes gross, severe congenital malformations.",
+        options: [
+          { key: "A", text: "dioxin" },
+          { key: "B", text: "benzene" },
+          { key: "C", text: "trypan blue" },
+          { key: "D", text: "sulfonylurea" }
+        ],
+        correctKey: "A",
+        hint: "This highly toxic compound is formed during herbicide manufacturing and was famously present in Agent Orange, causing widespread developmental defects.",
+        correctExplanation: "Dioxins are stable, highly toxic environmental pollutants that persist in ecosystems and cause severe structural anomalies in developing offspring.",
+        explanations: {
+          A: "Dioxins are stable, highly toxic environmental pollutants that persist in ecosystems and cause severe structural anomalies in developing offspring.",
+          B: "Benzene is primarily classified as an occupational contaminant/solvent rather than an agricultural byproduct or chemical warfare agent.",
+          C: "Trypan blue is an azo dye used experimentally in rodents to block placental transport, but it is not a major real-world environmental pollutant or chemical weapon.",
+          D: "Sulfonylurea is an oral hypoglycemic pharmaceutical drug, not an industrial agricultural byproduct or environmental pollutant."
+        }
+      },
+      {
+        id: 17,
+        subtopicId: 2,
+        subtopicName: "Classifications of Teratogenic Agents",
+        difficulty: "hard",
+        questionText: "When counseling a pregnant patient with phenylketonuria (PKU), the clinician must emphasize strict dietary control because PKU is a maternal metabolic illness that teratogenically elevates fetal exposure to toxic levels of _______.",
+        options: [
+          { key: "A", text: "phenylalanine" },
+          { key: "B", text: "glucose" },
+          { key: "C", text: "ketones" },
+          { key: "D", text: "insulin" }
+        ],
+        correctKey: "A",
+        hint: "Patients with PKU lack the enzyme to metabolize this essential amino acid, leading to its accumulation. It easily crosses the placenta and acts as a developmental neurotoxin.",
+        correctExplanation: "Uncontrolled maternal PKU leads to abnormally high maternal and fetal serum levels of phenylalanine, which directly impairs fetal brain development.",
+        explanations: {
+          A: "Uncontrolled maternal PKU leads to abnormally high maternal and fetal serum levels of phenylalanine, which directly impairs fetal brain development.",
+          B: "Glucose levels are disrupted in maternal diabetes mellitus, not phenylketonuria, which is a disorder of amino acid metabolism.",
+          C: "Ketones accumulate during diabetic ketoacidosis or starvation, which are separate metabolic crises unrelated to the primary defect in PKU.",
+          D: "Insulin is a large peptide hormone that does not accumulate toxically in PKU, nor does it cross the placental barrier."
+        }
+      },
+      {
+        id: 18,
+        subtopicId: 2,
+        subtopicName: "Classifications of Teratogenic Agents",
+        difficulty: "hard",
+        questionText: "Although ultrasound is generally considered safe, high-intensity or prolonged clinical ultrasound exposures are classified as potential teratogens under Physical Agents due to their capacity to induce localized _______ in fetal tissues.",
+        options: [
+          { key: "A", text: "hyperthermia" },
+          { key: "B", text: "ionizing mutations" },
+          { key: "C", text: "osmotic shifts" },
+          { key: "D", text: "enzymatic degradation" }
+        ],
+        correctKey: "A",
+        hint: "Sound waves carry mechanical energy that can be absorbed by tissues and converted into heat, potentially raising tissue temperature if applied excessively.",
+        correctExplanation: "Prolonged, high-intensity ultrasound can convert acoustic energy into thermal energy, causing localized hyperthermia (heat stress), which is a known physical teratogen.",
+        explanations: {
+          A: "Prolonged, high-intensity ultrasound can convert acoustic energy into thermal energy, causing localized hyperthermia (heat stress), which is a known physical teratogen.",
+          B: "Ionizing mutations are caused by high-energy electromagnetic radiation (like X-rays) that directly breaks chemical bonds, whereas ultrasound uses non-ionizing mechanical sound waves.",
+          C: "Osmotic shifts are caused by changes in solute concentrations, which are not directly driven by acoustic wave exposure.",
+          D: "Enzymatic degradation refers to the chemical breakdown of proteins by enzymes, which is not the primary biophysical hazard associated with ultrasound absorption."
+        }
+      },
+
+      // SUBTOPIC 3: Embryogenesis and Periods of Vulnerability (ID: 3)
+      {
+        id: 19,
+        subtopicId: 3,
+        subtopicName: "Embryogenesis and Periods of Vulnerability",
+        difficulty: "easy",
+        questionText: "The 'All-or-None' response to teratogenic insult occurs during the _______ stage, spanning the first two weeks of gestation.",
+        options: [
+          { key: "A", text: "pre-differentiation" },
+          { key: "B", text: "embryonic" },
+          { key: "C", text: "fetal" },
+          { key: "D", text: "organogenesis" }
+        ],
+        correctKey: "A",
+        hint: "During this very early phase (weeks 1-2), the cells of the embryo are totipotent and can fully replace any damaged cells, or alternatively, the entire embryo dies.",
+        correctExplanation: "In the pre-differentiation stage, exposure to a toxic agent either kills the embryo entirely (all) or allows it to recover completely without permanent defects (none).",
+        explanations: {
+          A: "In the pre-differentiation stage, exposure to a toxic agent either kills the embryo entirely (all) or allows it to recover completely without permanent defects (none).",
+          B: "The embryonic stage (weeks 2-7) is highly sensitive to morphological defects because cells are actively differentiating, preventing a simple 'all-or-none' recovery.",
+          C: "The fetal period (weeks 8 to term) is characterized by functional maturation; insults cause functional deficits rather than embryonic death or complete scarless recovery.",
+          D: "Organogenesis is the process occurring during the embryonic stage, where structural organ systems are actively built, making it highly vulnerable to specific structural anomalies."
+        }
+      },
+      {
+        id: 20,
+        subtopicId: 3,
+        subtopicName: "Embryogenesis and Periods of Vulnerability",
+        difficulty: "easy",
+        questionText: "The embryonic stage, which represents the period of highest susceptibility to severe structural or morphological defects, spans from week _______ of gestation.",
+        options: [
+          { key: "A", text: "2 to 7" },
+          { key: "B", text: "1 to 2" },
+          { key: "C", text: "8 to 40" },
+          { key: "D", text: "12 to 24" }
+        ],
+        correctKey: "A",
+        hint: "This critical developmental window comprises the majority of the first trimester, during which rapid cell division, migration, and organ formation take place.",
+        correctExplanation: "Weeks 2 to 7 represent the embryonic stage, where active organogenesis occurs, making the embryo highly vulnerable to major physical malformations.",
+        explanations: {
+          A: "Weeks 2 to 7 represent the embryonic stage, where active organogenesis occurs, making the embryo highly vulnerable to major physical malformations.",
+          B: "Weeks 1 to 2 comprise the pre-differentiation stage, where the embryo is highly resistant to specific structural malformations due to cellular totipotency.",
+          C: "Weeks 8 to 40 represent the fetal period, during which organs undergo growth and functional maturation rather than initial structural layout.",
+          D: "Weeks 12 to 24 are deep within the fetal period, long after major structural organogenesis has been established."
+        }
+      },
+      {
+        id: 21,
+        subtopicId: 3,
+        subtopicName: "Embryogenesis and Periods of Vulnerability",
+        difficulty: "easy",
+        questionText: "Exposures to teratogens during the fetal period (from week 8 until full term) typically result in _______ rather than major anatomical malformations.",
+        options: [
+          { key: "A", text: "functional abnormalities" },
+          { key: "B", text: "gross morphological defects" },
+          { key: "C", text: "embryonic death" },
+          { key: "D", text: "cellular totipotency" }
+        ],
+        correctKey: "A",
+        hint: "This period focuses on the growth and physiological tuning of existing organs, especially the central nervous system, meaning insults impair how organs work.",
+        correctExplanation: "Because major structural features are already formed by week 8, subsequent teratogenic exposures alter physiological function, intellectual development, or cause growth retardation.",
+        explanations: {
+          A: "Because major structural features are already formed by week 8, subsequent teratogenic exposures alter physiological function, intellectual development, or cause growth retardation.",
+          B: "Gross morphological defects are the hallmark of insults during the embryonic stage (weeks 2-7) when the structures are being laid down.",
+          C: "Embryonic death is the typical 'all' outcome of high-dose exposure during the pre-differentiation stage (weeks 1-2).",
+          D: "Cellular totipotency is a characteristic of early embryonic cells in the first 9 days of life, allowing them to differentiate into any cell type, which is lost by the fetal period."
+        }
+      },
+      {
+        id: 22,
+        subtopicId: 3,
+        subtopicName: "Embryogenesis and Periods of Vulnerability",
+        difficulty: "moderate",
+        questionText: "Early embryonic cells during the first nine days of gestation are described as _______, which allows them to fully replace damaged cells and avoid permanent defects if an insult is sublethal.",
+        options: [
+          { key: "A", text: "totipotent" },
+          { key: "B", text: "differentiated" },
+          { key: "C", text: "keratinized" },
+          { key: "D", text: "apoptotic" }
+        ],
+        correctKey: "A",
+        hint: "This stem-cell characteristic means each individual cell retains the capacity to divide and give rise to any and all cell types of the complete organism.",
+        correctExplanation: "Because early cells are totipotent and uncommitted, surviving cells can replicate and reorganize to form a perfectly normal embryo following a minor insult.",
+        explanations: {
+          A: "Because early cells are totipotent and uncommitted, surviving cells can replicate and reorganize to form a perfectly normal embryo following a minor insult.",
+          B: "Differentiated cells have already committed to specific fates (like muscle or nerve cells) and have lost the plastic capacity to replace entirely different damaged cell lineages.",
+          C: "Keratinized refers to cells filled with keratin protein (like mature skin cells), which is not a characteristic of early embryonic stem cells.",
+          D: "Apoptotic describes cells undergoing programmed cell death; while some damaged cells may undergo apoptosis, it is the totipotency of the surviving cells that enables full recovery."
+        }
+      },
+      {
+        id: 23,
+        subtopicId: 3,
+        subtopicName: "Embryogenesis and Periods of Vulnerability",
+        difficulty: "moderate",
+        questionText: "Most organogenesis is completed during the _______ trimester of pregnancy, explaining why early exposures are so critical for structural birth defects.",
+        options: [
+          { key: "A", text: "first" },
+          { key: "B", text: "second" },
+          { key: "C", text: "third" },
+          { key: "D", text: "post-term" }
+        ],
+        correctKey: "A",
+        hint: "This three-month period encompasses both the pre-differentiation and the highly sensitive embryonic stages of development.",
+        correctExplanation: "The first trimester is when the rapid transition from a single cell to a fully structured fetus occurs, completing almost all major organ system structures.",
+        explanations: {
+          A: "The first trimester is when the rapid transition from a single cell to a fully structured fetus occurs, completing almost all major organ system structures.",
+          B: "The second trimester focuses primarily on growth, tissue elaboration, and functional refinement, rather than the initial formation (organogenesis) of organ systems.",
+          C: "The third trimester is dominated by rapid fetal growth and preparation for extrauterine life, long after organ structures are complete.",
+          D: "Post-term refers to the period after 42 weeks of gestation (post-delivery concerns), which is irrelevant to active embryonic organogenesis."
+        }
+      },
+      {
+        id: 24,
+        subtopicId: 3,
+        subtopicName: "Embryogenesis and Periods of Vulnerability",
+        difficulty: "moderate",
+        questionText: "A key reason why the 'All-or-None' period is resistant to specific structural malformations is because the cells have not yet undergone significant _______.",
+        options: [
+          { key: "A", text: "differentiation" },
+          { key: "B", text: "cell division" },
+          { key: "C", text: "glucose uptake" },
+          { key: "D", text: "protein synthesis" }
+        ],
+        correctKey: "A",
+        hint: "In this stage, cells are uniform stem cells; they have not started specializing into specific tissues like the heart, limbs, or brain.",
+        correctExplanation: "Because cells have not yet differentiated into specific organ precursors, a selective insult cannot knock out a specific limb or organ; either the whole embryo is disrupted, or it compensates.",
+        explanations: {
+          A: "Because cells have not yet differentiated into specific organ precursors, a selective insult cannot knock out a specific limb or organ; either the whole embryo is disrupted, or it compensates.",
+          B: "Cell division is occurring rapidly in this phase (cleavage and blastocyst formation); it is the lack of cell specialization, not division, that prevents specific structural defects.",
+          C: "Glucose uptake is an active metabolic process in these early cells to generate ATP, and its absence would cause arrest, not differentiation.",
+          D: "Protein synthesis is actively occurring to support rapid division and cellular maintenance during the pre-differentiation phase."
+        }
+      },
+      {
+        id: 25,
+        subtopicId: 3,
+        subtopicName: "Embryogenesis and Periods of Vulnerability",
+        difficulty: "hard",
+        questionText: "When considering the central nervous system, its period of physiological vulnerability extends well into the fetal period and even postnatally because, unlike limb structures, its _______ is an ongoing process throughout gestation.",
+        options: [
+          { key: "A", text: "functional maturation" },
+          { key: "B", text: "morphological organogenesis" },
+          { key: "C", text: "cellular totipotency" },
+          { key: "D", text: "blastocyst implantation" }
+        ],
+        correctKey: "A",
+        hint: "This term describes the complex wiring, myelination, and functional development of a system, making it vulnerable to functional deficits even late in pregnancy.",
+        correctExplanation: "The central nervous system undergoes continuous growth, myelination, and synaptic pruning throughout the entire pregnancy, meaning late-stage exposures can still cause profound intellectual or motor deficits.",
+        explanations: {
+          A: "The central nervous system undergoes continuous growth, myelination, and synaptic pruning throughout the entire pregnancy, meaning late-stage exposures can still cause profound intellectual or motor deficits.",
+          B: "Morphological organogenesis (the basic anatomical shaping of the neural tube) is completed early in the first trimester, whereas late-stage vulnerability is functional.",
+          C: "Cellular totipotency is completely lost after the first two weeks of gestation, so it cannot explain late gestational susceptibility.",
+          D: "Blastocyst implantation occurs around days 6-9 of gestation and is a single early event, not an ongoing process throughout pregnancy."
+        }
+      },
+      {
+        id: 26,
+        subtopicId: 3,
+        subtopicName: "Embryogenesis and Periods of Vulnerability",
+        difficulty: "hard",
+        questionText: "An investigator exposes pregnant mice to a toxic agent on gestational day 4 (pre-differentiation). The sublethal exposure results in normal offspring. This outcome is best explained by the presence of _______ embryonic cells.",
+        options: [
+          { key: "A", text: "totipotent" },
+          { key: "B", text: "terminally differentiated" },
+          { key: "C", text: "senescent" },
+          { key: "D", text: "necrotic" }
+        ],
+        correctKey: "A",
+        hint: "This physiological property allows a small pool of surviving, undamaged cells to fully reconstruct a complete, healthy embryo.",
+        correctExplanation: "Because early embryonic cells are totipotent, they can adapt and completely replace any cells lost to the toxic insult, resulting in a normal phenotype.",
+        explanations: {
+          A: "Because early embryonic cells are totipotent, they can adapt and completely replace any cells lost to the toxic insult, resulting in a normal phenotype.",
+          B: "Terminally differentiated cells are locked into specific fates and cannot regenerate an entire tissue structure or compensate for missing neighboring cells.",
+          C: "Senescent cells are permanently arrested in the cell cycle and cannot divide to repair or replace damaged embryonic structures.",
+          D: "Necrotic cells are dead, dying, and undergoing inflammatory lysis, which cannot actively rebuild healthy embryonic tissues."
+        }
+      },
+      {
+        id: 27,
+        subtopicId: 3,
+        subtopicName: "Embryogenesis and Periods of Vulnerability",
+        difficulty: "hard",
+        questionText: "If an environmental toxin selectively interferes with cellular migration and differentiation during week 4 of human gestation, the resulting clinical manifestation will most likely be a _______.",
+        options: [
+          { key: "A", text: "severe structural malformation" },
+          { key: "B", text: "minor functional deficit" },
+          { key: "C", text: "completely normal phenotype" },
+          { key: "D", text: "delayed-onset adult cancer" }
+        ],
+        correctKey: "A",
+        hint: "Week 4 falls directly within the highly susceptible embryonic stage (weeks 2-7), which is characterized by active organogenesis.",
+        correctExplanation: "Disrupting essential developmental processes like cellular migration during active organogenesis directly prevents the correct structural assembly of organs, causing severe physical defects.",
+        explanations: {
+          A: "Disrupting essential developmental processes like cellular migration during active organogenesis directly prevents the correct structural assembly of organs, causing severe physical defects.",
+          B: "Minor functional deficits are characteristic of late-stage fetal exposures (after week 8), rather than early embryonic insults.",
+          C: "A completely normal phenotype would only occur if the exposure occurred during the pre-differentiation stage and was sublethal, or if it was below the threshold dose.",
+          D: "Delayed-onset adult cancer is a rare, highly specific form of transplacental carcinogenesis (e.g., DES exposure), not the typical direct result of general structural organ disruption."
+        }
+      },
+
+      // SUBTOPIC 4: Placental Barrier, Drug Transfer, and Specific Teratogens (ID: 4)
+      {
+        id: 28,
+        subtopicId: 4,
+        subtopicName: "Placental Barrier, Drug Transfer, & Specific Teratogens",
+        difficulty: "easy",
+        questionText: "Substances with a molecular weight greater than _______ Da generally cannot cross the placental barrier, making them safer for therapeutic use during pregnancy.",
+        options: [
+          { key: "A", text: "600" },
+          { key: "B", text: "100" },
+          { key: "C", text: "50" },
+          { key: "D", text: "200" }
+        ],
+        correctKey: "A",
+        hint: "This molecular weight threshold separates large, bulky molecules (like heparin or insulin) from smaller, easily diffusible pharmacological compounds.",
+        correctExplanation: "The placental barrier acts as a molecular sieve, restricting the passage of larger compounds with a molecular weight exceeding 600 Da.",
+        explanations: {
+          A: "The placental barrier acts as a molecular sieve, restricting the passage of larger compounds with a molecular weight exceeding 600 Da.",
+          B: "100 Da is highly permeable; most drugs under 100 Da cross the placenta extremely rapidly via simple diffusion.",
+          C: "50 Da is very small; water, ions, and small molecules of this size cross the gestational barrier with ease.",
+          D: "200 Da is well below the 600 Da threshold, allowing drugs of this size to cross the placenta easily if they are lipophilic."
+        }
+      },
+      {
+        id: 29,
+        subtopicId: 4,
+        subtopicName: "Placental Barrier, Drug Transfer, & Specific Teratogens",
+        difficulty: "easy",
+        questionText: "_______ is an anticoagulant with a high molecular weight that does not cross the placenta, making it the preferred choice for treating blood clots in pregnant patients.",
+        options: [
+          { key: "A", text: "Heparin" },
+          { key: "B", text: "Warfarin" },
+          { key: "C", text: "Aspirin" },
+          { key: "D", text: "Diethylstilbestrol (DES)" }
+        ],
+        correctKey: "A",
+        hint: "This large, highly charged polysaccharide molecule is too bulky to penetrate the placental membranes, unlike warfarin.",
+        correctExplanation: "Heparin's large molecular weight (>600 Da) prevents it from crossing into the fetal circulation, protecting the fetus from anticoagulant side effects.",
+        explanations: {
+          A: "Heparin's large molecular weight (>600 Da) prevents it from crossing into the fetal circulation, protecting the fetus from anticoagulant side effects.",
+          B: "Warfarin (Coumarin) is a small molecule that readily crosses the placenta and is highly teratogenic (Category D), causing severe bone and CNS defects.",
+          C: "Aspirin is a small molecule that easily crosses the placenta and is associated with adverse fetal effects (Category C).",
+          D: "Diethylstilbestrol (DES) is a synthetic estrogen that easily crosses the placenta, causing clear-cell vaginal adenocarcinoma in offspring later in life."
+        }
+      },
+      {
+        id: 30,
+        subtopicId: 4,
+        subtopicName: "Placental Barrier, Drug Transfer, & Specific Teratogens",
+        difficulty: "easy",
+        questionText: "The synthetic estrogen _______ was historically used to prevent miscarriage but was later discovered to cause clear-cell vaginal adenocarcinoma in female offspring during puberty or young adulthood.",
+        options: [
+          { key: "A", text: "diethylstilbestrol (DES)" },
+          { key: "B", text: "thalidomide" },
+          { key: "C", text: "aminopterin" },
+          { key: "D", text: "norethindrone" }
+        ],
+        correctKey: "A",
+        hint: "This drug is a classic example of transplacental carcinogenesis, where the teratogenic manifestation is delayed until decades after the in utero exposure.",
+        correctExplanation: "DES exposure in utero does not present as structural defects at birth but induces clear-cell vaginal adenocarcinoma in female offspring later in life.",
+        explanations: {
+          A: "DES exposure in utero does not present as structural defects at birth but induces clear-cell vaginal adenocarcinoma in female offspring later in life.",
+          B: "Thalidomide causes immediate, severe structural birth defects (phocomelia) visible at birth, rather than delayed-onset vaginal cancers.",
+          C: "Aminopterin is a folic acid antagonist that causes immediate embryonic death or severe multiple malformations, not delayed-onset cancer.",
+          D: "Norethindrone is a progestin that can cause virilization/masculinization of a female fetus, but it is not linked to transplacental vaginal adenocarcinoma."
+        }
+      },
+      {
+        id: 31,
+        subtopicId: 4,
+        subtopicName: "Placental Barrier, Drug Transfer, & Specific Teratogens",
+        difficulty: "moderate",
+        questionText: "Most pharmacological agents and occupational solvents cross the placenta via _______ because they are uncharged, small, and highly lipophilic.",
+        options: [
+          { key: "A", text: "simple diffusion" },
+          { key: "B", text: "active transport" },
+          { key: "C", text: "facilitated diffusion" },
+          { key: "D", text: "pinocytosis" }
+        ],
+        correctKey: "A",
+        hint: "This passive transport process does not require cellular energy (ATP) or carrier proteins, relying solely on concentration gradients across lipid membranes.",
+        correctExplanation: "Small (<600 Da), uncharged, and lipophilic molecules dissolve easily in the lipid bilayer of the placenta and cross rapidly via simple passive diffusion.",
+        explanations: {
+          A: "Small (<600 Da), uncharged, and lipophilic molecules dissolve easily in the lipid bilayer of the placenta and cross rapidly via simple passive diffusion.",
+          B: "Active transport requires specific membrane carrier proteins and cellular energy (ATP) to move molecules against a concentration gradient, which is not the primary pathway for passive drug entry.",
+          C: "Facilitated diffusion requires transmembrane carrier proteins to assist hydrophilic molecules across the membrane, which is not needed for highly lipophilic drugs.",
+          D: "Pinocytosis is a form of endocytosis where the cell engulfs extracellular fluid droplets, which is a slow, minor pathway for small drug molecules."
+        }
+      },
+      {
+        id: 32,
+        subtopicId: 4,
+        subtopicName: "Placental Barrier, Drug Transfer, & Specific Teratogens",
+        difficulty: "moderate",
+        questionText: "Insulin is safe to manage maternal diabetes because of its high molecular weight, but clinicians must carefully avoid drug-induced maternal _______ because starving the fetus of glucose can cause developmental defects or death.",
+        options: [
+          { key: "A", text: "hypoglycemia" },
+          { key: "B", text: "hyperglycemia" },
+          { key: "C", text: "ketoacidosis" },
+          { key: "D", text: "hyperthermia" }
+        ],
+        correctKey: "A",
+        hint: "This state occurs when blood sugar drops too low, which can starve the highly glucose-dependent developing brain and tissues of the fetus.",
+        correctExplanation: "While insulin does not cross the placenta, inducing profound maternal hypoglycemia (insulin shock) deprives the fetus of glucose, its primary substrate for ATP production.",
+        explanations: {
+          A: "While insulin does not cross the placenta, inducing profound maternal hypoglycemia (insulin shock) deprives the fetus of glucose, its primary substrate for ATP production.",
+          B: "Hyperglycemia is elevated blood sugar, which is the baseline pathological state of uncontrolled diabetes, rather than an adverse effect of excess insulin therapy.",
+          C: "Ketoacidosis is a metabolic complication of insulin deficiency, characterized by high ketones and acid build-up, not an effect of insulin-induced glucose starvation.",
+          D: "Hyperthermia is an elevated body temperature, which is a physical teratogen associated with fever or hot tubs, not a direct biochemical complication of insulin."
+        }
+      },
+      {
+        id: 33,
+        subtopicId: 4,
+        subtopicName: "Placental Barrier, Drug Transfer, & Specific Teratogens",
+        difficulty: "moderate",
+        questionText: "Oral sulfonylureas (antidiabetic drugs) are strictly contraindicated in pregnancy because, unlike insulin, they have a low molecular weight and cross the placenta, causing fetal malformations specifically affecting the _______.",
+        options: [
+          { key: "A", text: "eyes" },
+          { key: "B", text: "limbs" },
+          { key: "C", text: "kidneys" },
+          { key: "D", text: "liver" }
+        ],
+        correctKey: "A",
+        hint: "This specific organ defect is the hallmark of oral hypoglycemic teratogenicity in the fetus, distinguishing it from other pharmaceutical teratogens.",
+        correctExplanation: "Sulfonylureas cross the placenta and cause fetal malformations, with a specific predilection for inducing congenital eye defects.",
+        explanations: {
+          A: "Sulfonylureas cross the placenta and cause fetal malformations, with a specific predilection for inducing congenital eye defects.",
+          B: "Limb defects (like phocomelia) are classically caused by thalidomide, not sulfonylureas.",
+          C: "Kidney (renal) defects are highly associated with lead poisoning or other heavy metal toxicities, rather than oral antidiabetic drugs.",
+          D: "Liver defects are rare as primary isolated structural malformations from sulfonylureas."
+        }
+      },
+      {
+        id: 34,
+        subtopicId: 4,
+        subtopicName: "Placental Barrier, Drug Transfer, & Specific Teratogens",
+        difficulty: "hard",
+        questionText: "High-androgenicity synthetic progestins (such as norethindrone) can cause the _______ of a female fetus, whereas accidental ingestion of low-dose oral contraceptives carries minimal risk due to the low hormone concentration.",
+        options: [
+          { key: "A", text: "masculinization" },
+          { key: "B", text: "feminization" },
+          { key: "C", text: "clear-cell adenocarcinoma" },
+          { key: "D", text: "phocomelia" }
+        ],
+        correctKey: "A",
+        hint: "This term refers to the development of male physical characteristics (like increased muscle mass and clitoral enlargement) in a genetically female fetus.",
+        correctExplanation: "Synthetic progestins with high androgenic activity mimic male hormones, leading to masculinization (virilization) of the female fetus's external genitalia.",
+        explanations: {
+          A: "Synthetic progestins with high androgenic activity mimic male hormones, leading to masculinization (virilization) of the female fetus's external genitalia.",
+          B: "Feminization would be the development of female characteristics in a male fetus, which is not caused by androgenic progestins.",
+          C: "Clear-cell adenocarcinoma is the carcinogenic outcome of in utero diethylstilbestrol (DES) exposure, not androgenic progestin exposure.",
+          D: "Phocomelia is the severe limb-shortening deformity caused by thalidomide, not hormone exposures."
+        }
+      },
+      {
+        id: 35,
+        subtopicId: 4,
+        subtopicName: "Placental Barrier, Drug Transfer, & Specific Teratogens",
+        difficulty: "hard",
+        questionText: "Lysergic Acid Diethylamide (LSD) is associated with chromosomal breaks and aberrations; however, some scientific debate suggests that these effects may be caused by _______ in illicitly marketed preparations rather than the pure drug.",
+        options: [
+          { key: "A", text: "impurities and contaminants" },
+          { key: "B", text: "high molecular weight" },
+          { key: "C", text: "active metabolites" },
+          { key: "D", text: "estrogenic compounds" }
+        ],
+        correctKey: "A",
+        hint: "Street-level drugs of abuse are rarely pure and are often cut with various industrial or chemical adulterants that carry independent toxicities.",
+        correctExplanation: "Studies suggest that the chromosomal damage observed in some LSD exposures may stem from chemical impurities and contaminants added to illicit street drugs, rather than pure lysergic acid.",
+        explanations: {
+          A: "Studies suggest that the chromosomal damage observed in some LSD exposures may stem from chemical impurities and contaminants added to illicit street drugs, rather than pure lysergic acid.",
+          B: "High molecular weight is incorrect because LSD is a small molecule that easily crosses the placenta; a high MW would prevent it from crossing.",
+          C: "Active metabolites would imply the body's own metabolic breakdown products of pure LSD are responsible, whereas the debate focuses on external additives in the illicit drug.",
+          D: "Estrogenic compounds refer to female sex-hormone mimics, which are not the typical contaminants or mechanisms associated with LSD-induced chromosomal damage."
+        }
+      },
+      {
+        id: 36,
+        subtopicId: 4,
+        subtopicName: "Placental Barrier, Drug Transfer, & Specific Teratogens",
+        difficulty: "hard",
+        questionText: "Aminopterin, a folic acid antagonist historically used as an abortifacient, induces fetal death; if the fetus survives, it develops severe congenital malformations due to the arrest of _______ synthesis.",
+        options: [
+          { key: "A", text: "nucleic acid" },
+          { key: "B", text: "lipid membrane" },
+          { key: "C", text: "glycogen" },
+          { key: "D", text: "collagen" }
+        ],
+        correctKey: "A",
+        hint: "Folic acid is a mandatory coenzyme for the synthesis of purines and pyrimidines, which are the building blocks of DNA and RNA.",
+        correctExplanation: "By blocking dihydrofolate reductase, aminopterin halts the production of THF, preventing nucleic acid (DNA/RNA) synthesis and stopping cell division in the rapidly growing embryo.",
+        explanations: {
+          A: "By blocking dihydrofolate reductase, aminopterin halts the production of THF, preventing nucleic acid (DNA/RNA) synthesis and stopping cell division in the rapidly growing embryo.",
+          B: "Lipid membrane synthesis relies on fatty acid pathways, which are not the direct targets of folic acid antagonists.",
+          C: "Glycogen synthesis is the polymerization of glucose for energy storage, which is unrelated to the folate-dependent nucleotide pathway.",
+          D: "Collagen synthesis is a protein assembly process dependent on Vitamin C (as a cofactor for prolyl hydroxylase), not folic acid."
+        }
+      },
+
+      // SUBTOPIC 5: FDA Categorization, Dose-Response, and Pathogenic Mechanisms (ID: 5)
+      {
+        id: 37,
+        subtopicId: 5,
+        subtopicName: "FDA Categorization & Pathogenic Mechanisms",
+        difficulty: "easy",
+        questionText: "Under the historical FDA pregnancy categorization of drugs, Category _______ contains drugs where proven human fetal risk exists, but potential benefits may warrant use in life-threatening situations.",
+        options: [
+          { key: "A", text: "D" },
+          { key: "B", text: "A" },
+          { key: "C", text: "B" },
+          { key: "D", text: "X" }
+        ],
+        correctKey: "A",
+        hint: "This category lies just below Category X. It is reserved for drugs like tetracycline or valproic acid, which have clear evidence of human risk but may save a mother's life.",
+        correctExplanation: "Category D drugs have documented human fetal risk, but they can be used as a last resort in critical, life-threatening maternal emergencies when safer drugs are unavailable.",
+        explanations: {
+          A: "Category D drugs have documented human fetal risk, but they can be used as a last resort in critical, life-threatening maternal emergencies when safer drugs are unavailable.",
+          B: "Category A drugs have controlled human studies showing absolute safety with no risk of fetal harm.",
+          C: "Category B drugs are generally considered safe, with no controlled human risk documented and positive safety profiles in animal studies.",
+          D: "Category X drugs are strictly contraindicated because the fetal risks clearly and completely outweigh any potential therapeutic benefit."
+        }
+      },
+      {
+        id: 38,
+        subtopicId: 5,
+        subtopicName: "FDA Categorization & Pathogenic Mechanisms",
+        difficulty: "easy",
+        questionText: "The specific dose below which no developmental anomalies occur, and above which teratogenic effects or fetal death are observed, is known as the _______ dose.",
+        options: [
+          { key: "A", text: "threshold" },
+          { key: "B", text: "lethal" },
+          { key: "C", text: "therapeutic" },
+          { key: "D", text: "toxic" }
+        ],
+        correctKey: "A",
+        hint: "This concept highlights the non-linear, dose-dependent nature of teratogens, where a minor exposure may cause zero defects until a certain level is breached.",
+        correctExplanation: "The threshold dose defines the safety boundary; exposures below this level do not trigger developmental defects, while doses above it initiate teratogenesis.",
+        explanations: {
+          A: "The threshold dose defines the safety boundary; exposures below this level do not trigger developmental defects, while doses above it initiate teratogenesis.",
+          B: "The lethal dose (LD50) specifically causes the death of the organism, which is a much higher end-point than the initiation of structural anomalies.",
+          C: "The therapeutic dose is the concentration required to produce the desired clinical healing effect in the patient, unrelated to teratogenic safety limits.",
+          D: "Toxic dose is a general term for any dose causing adverse effects, but it does not specifically refer to the strict transition point of teratogenic safety."
+        }
+      },
+      {
+        id: 39,
+        subtopicId: 5,
+        subtopicName: "FDA Categorization & Pathogenic Mechanisms",
+        difficulty: "easy",
+        questionText: "FDA Category _______ contains drugs that are strictly contraindicated in pregnant women because the risk of fetal developmental anomalies or death clearly outweighs any potential therapeutic benefit.",
+        options: [
+          { key: "A", text: "X" },
+          { key: "B", text: "A" },
+          { key: "C", text: "C" },
+          { key: "D", text: "D" }
+        ],
+        correctKey: "A",
+        hint: "High-dose Vitamin A (retinoids), statins, and thalidomide belong to this category, where the clinical instruction is complete avoidance.",
+        correctExplanation: "Category X drugs are proven human teratogens with zero clinical justification for use during pregnancy, making them strictly contraindicated.",
+        explanations: {
+          A: "Category X drugs are proven human teratogens with zero clinical justification for use during pregnancy, making them strictly contraindicated.",
+          B: "Category A drugs are completely safe for use in pregnancy, with controlled human trials demonstrating no risk.",
+          C: "Category C drugs require a risk-benefit analysis because animal studies show adverse effects, but human data is lacking.",
+          D: "Category D drugs show human risk but may still be used in rare, life-threatening scenarios where no alternative exists."
+        }
+      },
+      {
+        id: 40,
+        subtopicId: 5,
+        subtopicName: "FDA Categorization & Pathogenic Mechanisms",
+        difficulty: "moderate",
+        questionText: "Mitotic interference is a pathogenic mechanism of teratogenesis where cell division is arrested, often caused by spindle poisons like _______ that prevent chromatid separation.",
+        options: [
+          { key: "A", text: "vincristine" },
+          { key: "B", text: "actinomycin D" },
+          { key: "C", text: "acetylcholinesterase" },
+          { key: "D", text: "trypan blue" }
+        ],
+        correctKey: "A",
+        hint: "This chemotherapy medication is a natural alkaloid that binds tubulin, disrupting the microtubule spindles required to pull chromosomes apart.",
+        correctExplanation: "Vincristine (and vinblastine/colchicine) are classic spindle poisons that block mitosis at metaphase, leading to mitotic arrest and cell death.",
+        explanations: {
+          A: "Vincristine (and vinblastine/colchicine) are classic spindle poisons that block mitosis at metaphase, leading to mitotic arrest and cell death.",
+          B: "Actinomycin D is an intercalating agent that slides between DNA base pairs to disrupt transcription, rather than acting as a direct spindle poison.",
+          C: "Acetylcholinesterase is an enzyme that degrades acetylcholine at synapses, not a cytotoxic mitotic spindle poison.",
+          D: "Trypan blue is an azo dye used experimentally in rodents to block placental transport, which does not directly target mitotic spindle microtubules."
+        }
+      },
+      {
+        id: 41,
+        subtopicId: 5,
+        subtopicName: "FDA Categorization & Pathogenic Mechanisms",
+        difficulty: "moderate",
+        questionText: "An alteration in energy supply can cause teratogenesis by depleting cellular _______, which is essential for the energy-demanding processes of embryonic cell division, migration, and differentiation.",
+        options: [
+          { key: "A", text: "ATP" },
+          { key: "B", text: "DNA" },
+          { key: "C", text: "lipid" },
+          { key: "D", text: "glucose" }
+        ],
+        correctKey: "A",
+        hint: "This nucleotide derivative is the universal 'energy currency' of the cell, produced via glycolysis, the TCA cycle, and the electron transport chain.",
+        correctExplanation: "Embryogenesis is highly energy-intensive; any agent that blocks glycolysis, the TCA cycle, or the ETC depletes cellular ATP, arresting development.",
+        explanations: {
+          A: "Embryogenesis is highly energy-intensive; any agent that blocks glycolysis, the TCA cycle, or the ETC depletes cellular ATP, arresting development.",
+          B: "DNA is the genetic template of the cell; while critical, it acts as an informational blueprint rather than the active chemical energy carrier.",
+          C: "Lipids are structural components of cell membranes and energy storage molecules, but they are not the direct, immediate energy currency used to power cellular reactions.",
+          D: "Glucose is an upstream substrate used to generate energy, but the final, direct chemical currency that is depleted and halts development is ATP."
+        }
+      },
+      {
+        id: 42,
+        subtopicId: 5,
+        subtopicName: "FDA Categorization & Pathogenic Mechanisms",
+        difficulty: "moderate",
+        questionText: "Cytotoxic drugs target rapidly dividing cells, which explains why embryonic tissues are highly sensitive to them; an acute high-dose exposure typically causes fetal death, while chronic low-dose exposure causes _______.",
+        options: [
+          { key: "A", text: "selective organ system damage" },
+          { key: "B", text: "gross physical anomalies" },
+          { key: "C", text: "immediate cellular totipotency" },
+          { key: "D", text: "complete tissue regeneration" }
+        ],
+        correctKey: "A",
+        hint: "Instead of a massive shock that kills the fetus or disrupts the entire skeletal frame, slow, chronic exposure gradually damages specific maturing physiological systems.",
+        correctExplanation: "Chronic lower-dose cytotoxic exposure leads to cumulative, selective cellular damage in specific developing organs rather than triggering gross structural malformations or immediate death.",
+        explanations: {
+          A: "Chronic lower-dose cytotoxic exposure leads to cumulative, selective cellular damage in specific developing organs rather than triggering gross structural malformations or immediate death.",
+          B: "Gross physical anomalies are typically the result of acute, high-dose exposures during key window periods of early organogenesis, rather than chronic low-dose exposures.",
+          C: "Immediate cellular totipotency is a primitive stem cell trait lost early in development and is not induced by cytotoxic drug exposure.",
+          D: "Complete tissue regeneration is impossible under chronic cytotoxic exposure, as these drugs actively inhibit the cell division needed for tissue repair."
+        }
+      },
+      {
+        id: 43,
+        subtopicId: 5,
+        subtopicName: "FDA Categorization & Pathogenic Mechanisms",
+        difficulty: "hard",
+        questionText: "Alkylating agents are divided into direct-acting agents and indirect-acting agents (proteratogens); the indirect-acting agents are unique because they must undergo metabolism by the _______ or feto-placental unit to become active.",
+        options: [
+          { key: "A", text: "maternal liver" },
+          { key: "B", text: "maternal kidneys" },
+          { key: "C", text: "fetal pancreas" },
+          { key: "D", text: "maternal skeletal muscle" }
+        ],
+        correctKey: "A",
+        hint: "This primary metabolic organ contains high concentrations of Cytochrome P450 enzymes responsible for detoxifying or accidentally bioactivating foreign compounds.",
+        correctExplanation: "Indirect alkylating agents (proteratogens) require metabolic activation, which is primarily carried out by the maternal liver's metabolic enzyme systems.",
+        explanations: {
+          A: "Indirect alkylating agents (proteratogens) require metabolic activation, which is primarily carried out by the maternal liver's metabolic enzyme systems.",
+          B: "The maternal kidneys function primarily in the filtration and excretion of water-soluble waste products, not in the metabolic bioactivation of proteratogens.",
+          C: "The fetal pancreas is an endocrine organ that produces insulin and digestive enzymes, lacking the comprehensive metabolic machinery of the liver.",
+          D: "Maternal skeletal muscle contains metabolic enzymes for glycolysis and protein breakdown but is not a primary site for xenobiotic cytochrome P450-mediated bioactivation."
+        }
+      },
+      {
+        id: 44,
+        subtopicId: 5,
+        subtopicName: "FDA Categorization & Pathogenic Mechanisms",
+        difficulty: "hard",
+        questionText: "In experimental animal models, the azo dye Trypan Blue induces developmental defects by inhibiting _______, a mechanism that has been proven not to occur in human teratogenesis.",
+        options: [
+          { key: "A", text: "placental transport" },
+          { key: "B", text: "mitotic spindle assembly" },
+          { key: "C", text: "DNA polymerase activity" },
+          { key: "D", text: "fetal glucose oxidation" }
+        ],
+        correctKey: "A",
+        hint: "This mechanism blocks the flow of maternal nutrients across the yolk sac/placenta, starving the rodent embryo, but does not translate to human placental anatomy.",
+        correctExplanation: "Trypan blue blocks the transport of nutrients across the yolk sac placenta in rodents, but this specific mechanism of developmental disruption does not occur in humans.",
+        explanations: {
+          A: "Trypan blue blocks the transport of nutrients across the yolk sac placenta in rodents, but this specific mechanism of developmental disruption does not occur in humans.",
+          B: "Mitotic spindle assembly is disrupted by spindle poisons like vincristine, not by the transport-blocking action of trypan blue.",
+          C: "DNA polymerase activity is inhibited by antimetabolites like cytosine arabinoside, not trypan blue.",
+          D: "Fetal glucose oxidation is a metabolic energy pathway blocked by glycolysis inhibitors, not an extracellular placental transport barrier."
+        }
+      },
+      {
+        id: 45,
+        subtopicId: 5,
+        subtopicName: "FDA Categorization & Pathogenic Mechanisms",
+        difficulty: "hard",
+        questionText: "High doses of Hypervitaminosis A (Retinoids) cause severe birth defects by altering _______, which secondarily disrupts osmotic balance and leads to cell death.",
+        options: [
+          { key: "A", text: "cell membrane characteristics" },
+          { key: "B", text: "carbonic anhydrase activity" },
+          { key: "C", text: "tRNA translation fidelity" },
+          { key: "D", text: "dihydrofolate reductase" }
+        ],
+        correctKey: "A",
+        hint: "This mechanism involves altering the lipid permeability and structural integrity of the outer cellular boundaries, letting water and ions flow uncontrolled.",
+        correctExplanation: "Retinoid toxicity alters the structural characteristics and permeability of cell membranes, causing subsequent osmotic imbalances, fluid shifts, and cellular lysis.",
+        explanations: {
+          A: "Retinoid toxicity alters the structural characteristics and permeability of cell membranes, causing subsequent osmotic imbalances, fluid shifts, and cellular lysis.",
+          B: "Carbonic anhydrase activity is specifically inhibited by acetazolamide, not by the membrane-altering effects of retinoids.",
+          C: "tRNA translation fidelity is compromised by antibiotics like streptomycin or lincomycin, which cause misreading of mRNA.",
+          D: "Dihydrofolate reductase is the specific enzyme target of folate antagonists like methotrexate or aminopterin, not Vitamin A."
+        }
+      }
+    ];
+
+    // Subtopic descriptive titles mapping
+    const subtopicNames = {
+      1: "Historical Background & Key Definitions",
+      2: "Classifications of Teratogenic Agents",
+      3: "Embryogenesis & Periods of Vulnerability",
+      4: "Placental Barrier, Drug Transfer, & Specific Teratogens",
+      5: "FDA Categorization & Pathogenic Mechanisms"
+    };
+
+    // Application state
+    let activeQuestions = [];
+    let currentQuestionIdx = 0;
+    let selectedAnswers = {}; // Map of question ID -> selected choice key ("A", "B", etc.)
+    let currentDifficulty = '';
+
+    // Elements
+    const screenMenu = document.getElementById('screen-menu');
+    const screenQuiz = document.getElementById('screen-quiz');
+    const screenResults = document.getElementById('screen-results');
+    
+    const quizSubtopicTag = document.getElementById('quiz-subtopic-tag');
+    const quizDifficultyTag = document.getElementById('quiz-difficulty-tag');
+    const currentQuestionNum = document.getElementById('current-question-num');
+    const quizProgressBar = document.getElementById('quiz-progress-bar');
+    const quizQuestionText = document.getElementById('quiz-question-text');
+    const quizOptionsList = document.getElementById('quiz-options-list');
+    const btnHint = document.getElementById('btn-hint');
+    const btnSubmit = document.getElementById('btn-submit');
+    const quizHintBox = document.getElementById('quiz-hint-box');
+    const quizHintText = document.getElementById('quiz-hint-text');
+
+    const resultsPct = document.getElementById('results-pct');
+    const resultsRaw = document.getElementById('results-raw');
+    const resultsSubtopicsList = document.getElementById('results-subtopics-list');
+    const resultsRecommendationsBox = document.getElementById('results-recommendations-box');
+    const resultsReviewList = document.getElementById('results-review-list');
+    const resultsFeedbackMsg = document.getElementById('results-feedback-msg');
+
+    // Action 1: Start Quiz session
+    function startQuiz(difficulty) {
+      currentDifficulty = difficulty;
+      // Filter out exactly the 15 questions mapped to this difficulty (3 per subtopic * 5 subtopics = 15)
+      activeQuestions = questionsData.filter(q => q.difficulty === difficulty);
+      
+      // Shuffle active questions to avoid topic clusters, enhancing retention
+      activeQuestions.sort(() => Math.random() - 0.5);
+
+      currentQuestionIdx = 0;
+      selectedAnswers = {};
+
+      screenMenu.classList.add('hidden');
+      screenResults.classList.add('hidden');
+      screenQuiz.classList.remove('hidden');
+
+      renderQuestion();
+    }
+
+    // Action 2: Render individual question layout
+    function renderQuestion() {
+      // Hide hint panel by default
+      quizHintBox.style.display = 'none';
+      btnHint.textContent = 'Show Hint';
+
+      const q = activeQuestions[currentQuestionIdx];
+
+      // Update basic status details
+      quizSubtopicTag.textContent = q.subtopicName;
+      quizDifficultyTag.textContent = q.difficulty;
+      quizDifficultyTag.className = '';
+      quizDifficultyTag.style.color = q.difficulty === 'easy' ? '#059669' : q.difficulty === 'moderate' ? '#ca8a04' : '#dc2626';
+
+      currentQuestionNum.textContent = currentQuestionIdx + 1;
+      
+      const progressPct = ((currentQuestionIdx) / activeQuestions.length) * 100;
+      quizProgressBar.style.width = `${progressPct}%`;
+
+      // Structure fill-the-blank text visualization
+      quizQuestionText.innerHTML = q.questionText.replace("_______", "<span class='blank-underline'>_______</span>");
+
+      // Generate choice selectors
+      quizOptionsList.innerHTML = '';
+      q.options.forEach(opt => {
+        const optionCard = document.createElement('div');
+        optionCard.className = 'option-card';
+        optionCard.setAttribute('onclick', `selectOption('${opt.key}')`);
+        if (selectedAnswers[q.id] === opt.key) {
+          optionCard.classList.add('selected');
+        }
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.className = 'option-radio';
+        radio.name = `question_${q.id}`;
+        radio.value = opt.key;
+        radio.checked = selectedAnswers[q.id] === opt.key;
+
+        const label = document.createElement('span');
+        label.className = 'option-text';
+        label.innerHTML = `<strong>${opt.key}</strong>. ${opt.text}`;
+
+        optionCard.appendChild(radio);
+        optionCard.appendChild(label);
+        quizOptionsList.appendChild(optionCard);
+      });
+
+      // Manage navigation actions
+      btnSubmit.disabled = !selectedAnswers[q.id];
+      btnSubmit.textContent = currentQuestionIdx === activeQuestions.length - 1 ? 'Analyze Diagnostics' : 'Next Question';
+    }
+
+    // Interactive element: Option selection click
+    function selectOption(key) {
+      const q = activeQuestions[currentQuestionIdx];
+      selectedAnswers[q.id] = key;
+      
+      // Re-render visual states
+      const cards = quizOptionsList.querySelectorAll('.option-card');
+      cards.forEach((card, idx) => {
+        const itemKey = q.options[idx].key;
+        if (itemKey === key) {
+          card.classList.add('selected');
+          card.querySelector('.option-radio').checked = true;
+        } else {
+          card.classList.remove('selected');
+          card.querySelector('.option-radio').checked = false;
+        }
+      });
+
+      btnSubmit.disabled = false;
+    }
+
+    // Toggle hint visualization
+    function toggleHint() {
+      const q = activeQuestions[currentQuestionIdx];
+      if (quizHintBox.style.display === 'none' || quizHintBox.style.display === '') {
+        quizHintText.textContent = q.hint;
+        quizHintBox.style.display = 'block';
+        btnHint.textContent = 'Hide Hint';
+      } else {
+        quizHintBox.style.display = 'none';
+        btnHint.textContent = 'Show Hint';
+      }
+    }
+
+    // Complete current question and advance
+    function submitAnswer() {
+      if (currentQuestionIdx < activeQuestions.length - 1) {
+        currentQuestionIdx++;
+        renderQuestion();
+      } else {
+        showResultsDashboard();
+      }
+    }
+
+    // State 3: Analysis and Breakdown Engine
+    function showResultsDashboard() {
+      screenQuiz.classList.add('hidden');
+      screenResults.classList.remove('hidden');
+
+      // Initialize diagnostic storage
+      let totalCorrect = 0;
+      const subtopicTotals = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      const subtopicCorrect = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+
+      activeQuestions.forEach(q => {
+        subtopicTotals[q.subtopicId]++;
+        if (selectedAnswers[q.id] === q.correctKey) {
+          totalCorrect++;
+          subtopicCorrect[q.subtopicId]++;
+        }
+      });
+
+      // Render dashboard score indices
+      const pctScore = Math.round((totalCorrect / activeQuestions.length) * 100);
+      resultsPct.textContent = `${pctScore}%`;
+      resultsRaw.textContent = `${totalCorrect} / ${activeQuestions.length} Core Concepts Mastered`;
+
+      // Format dynamic overall summary statements
+      if (pctScore === 100) {
+        resultsFeedbackMsg.textContent = "Absolute structural comprehension. You cleared every core concept in this difficulty level without error.";
+      } else if (pctScore >= 80) {
+        resultsFeedbackMsg.textContent = "Excellent developmental performance. You have demonstrated a robust command of the major embryological milestones and chemical mechanisms.";
+      } else if (pctScore >= 50) {
+        resultsFeedbackMsg.textContent = "Passing performance. Moderate conceptual gaps exist. Review the targeted subtopics highlighted in red below before continuing.";
+      } else {
+        resultsFeedbackMsg.textContent = "Significant diagnostic indicators detected. Focus intensive review efforts on the weak subtopics below to establish a solid foundation.";
+      }
+
+      // Generate dynamic diagnostic cards for each of the 5 subtopics
+      resultsSubtopicsList.innerHTML = '';
+      let weakestSubtopicId = null;
+      let lowestPct = 101;
+
+      for (let i = 1; i <= 5; i++) {
+        const correct = subtopicCorrect[i];
+        const total = subtopicTotals[i];
+        const subtopicPct = total > 0 ? Math.round((correct / total) * 100) : 0;
+        
+        if (subtopicPct < lowestPct) {
+          lowestPct = subtopicPct;
+          weakestSubtopicId = i;
+        }
+
+        const barCard = document.createElement('div');
+        barCard.className = 'diagnostic-bar-item';
+
+        let colorClass = 'green';
+        let statusText = 'Mastery Achieved';
+        let noteClass = 'note-green';
+
+        if (subtopicPct < 50) {
+          colorClass = 'red';
+          statusText = 'Critical Attention Needed';
+          noteClass = 'note-red';
+        } else if (subtopicPct < 100) {
+          colorClass = 'orange';
+          statusText = 'Refinement Recommended';
+          noteClass = 'note-orange';
+        }
+
+        barCard.innerHTML = `
+          <div class="diagnostic-bar-header">
+            <span class="diagnostic-subtopic-name">${subtopicNames[i]}</span>
+            <span class="diagnostic-subtopic-score">${correct} / ${total} Correct</span>
+          </div>
+          <div class="diagnostic-track">
+            <div class="diagnostic-fill ${colorClass}" style="width: ${subtopicPct}%;"></div>
+          </div>
+          <div class="diagnostic-note ${noteClass}">${statusText} (${subtopicPct}%)</div>
+        `;
+        resultsSubtopicsList.appendChild(barCard);
+      }
+
+      // Generate precise educational recommendations
+      if (lowestPct < 100 && weakestSubtopicId) {
+        resultsRecommendationsBox.innerHTML = `
+          <div class="recommendation-card">
+            <strong>Targeted Diagnostic Recommendation:</strong><br>
+            Your relative performance indicates a diagnostic gap in <strong>"${subtopicNames[weakestSubtopicId]}"</strong>. 
+            Prioritize this area when cross-referencing your lecture slides and molecular mechanisms.
+          </div>
+        `;
+      } else {
+        resultsRecommendationsBox.innerHTML = `
+          <div class="recommendation-card" style="background-color: #ecfdf5; border-color: #34d399; color: #065f46;">
+            <strong>Exemplary Clinical Profile:</strong><br>
+            All assessment vectors demonstrate complete concept consolidation across every listed subtopic.
+          </div>
+        `;
+      }
+
+      // Render comprehensive review section showing why incorrect choices are wrong
+      resultsReviewList.innerHTML = '';
+      activeQuestions.forEach((q, idx) => {
+        const userAnswerKey = selectedAnswers[q.id];
+        const isCorrect = userAnswerKey === q.correctKey;
+        const reviewCard = document.createElement('div');
+        reviewCard.className = `review-item ${isCorrect ? 'correct' : 'incorrect'}`;
+
+        const questionTextFormatted = q.questionText.replace("_______", `<span class="blank-underline" style="color: ${isCorrect ? 'var(--success)' : 'var(--error)'};">${q.options.find(o => o.key === q.correctKey).text}</span>`);
+
+        // Alert block displaying custom required success/error prompts
+        let alertHTML = '';
+        if (isCorrect) {
+          alertHTML = `
+            <div class="review-status-alert correct">
+              <strong>You are exactly right!</strong><br>
+              ${q.correctExplanation}
+            </div>
+          `;
+        } else {
+          const chosenText = q.options.find(o => o.key === userAnswerKey).text;
+          const chosenExplanation = q.explanations[userAnswerKey];
+          alertHTML = `
+            <div class="review-status-alert incorrect">
+              <strong>Your chosen answer (${userAnswerKey}: "${chosenText}") is incorrect because:</strong> ${chosenExplanation}<br><br>
+              <strong>Why the correct answer (${q.correctKey}: "${q.options.find(o => o.key === q.correctKey).text}") is right:</strong> ${q.correctExplanation}
+            </div>
+          `;
+        }
+
+        // Generate rigorous complete breakdown for every other choice options
+        let choicesBreakdownHTML = '';
+        q.options.forEach(opt => {
+          const optIsCorrect = opt.key === q.correctKey;
+          const badgeClass = optIsCorrect ? 'correct' : 'incorrect';
+          const badgeSymbol = optIsCorrect ? '✔' : '✘';
+          choicesBreakdownHTML += `
+            <div class="explanation-item">
+              <span class="explanation-badge ${badgeClass}">${badgeSymbol} ${opt.key}</span>
+              <strong>${opt.text}:</strong> 
+              <span class="explanation-text-desc">${q.explanations[opt.key]}</span>
+            </div>
+          `;
+        });
+
+        reviewCard.innerHTML = `
+          <div class="review-subtopic-meta">Vector ${idx + 1}: ${q.subtopicName} (${q.difficulty} level)</div>
+          <div class="review-question"><strong>Q${idx + 1}:</strong> ${questionTextFormatted}</div>
+          ${alertHTML}
+          <div class="review-choices-explanations">
+            <div class="explanation-header">Exclusionary Analysis (Reviewing All Distractors)</div>
+            ${choicesBreakdownHTML}
+          </div>
+        `;
+        resultsReviewList.appendChild(reviewCard);
+      });
+    }
+
+    // Reset utility state
+    function resetToMenu() {
+      screenResults.classList.add('hidden');
+      screenQuiz.classList.add('hidden');
+      screenMenu.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
